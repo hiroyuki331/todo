@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODO App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 11 12 14 22 4"></polyline>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        <h1>TODO</h1>
+      </div>
+      <button id="theme-toggle" class="btn-icon" aria-label="テーマ切り替え">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main class="main">
+      <!-- 入力エリア -->
+      <section class="input-section card">
+        <div class="input-row">
+          <input
+            type="text"
+            id="todo-input"
+            class="text-input"
+            placeholder="新しいタスクを入力..."
+            maxlength="200"
+            autocomplete="off"
+          >
+        </div>
+        <div class="input-options">
+          <select id="priority-select" class="select">
+            <option value="medium">優先度: 中</option>
+            <option value="high">優先度: 高</option>
+            <option value="low">優先度: 低</option>
+          </select>
+          <input type="date" id="due-date" class="date-input">
+          <button id="add-btn" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            追加
+          </button>
+        </div>
+      </section>
+
+      <!-- 検索・フィルタ -->
+      <section class="filter-section">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" class="search-input" placeholder="タスクを検索...">
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">すべて</button>
+          <button class="filter-tab" data-filter="active">未完了</button>
+          <button class="filter-tab" data-filter="completed">完了</button>
+        </div>
+      </section>
+
+      <!-- 統計 -->
+      <div class="stats" id="stats">
+        <span class="stat"><span id="stat-total">0</span> 件</span>
+        <span class="stat-sep">·</span>
+        <span class="stat">残り <span id="stat-active">0</span></span>
+        <span class="stat-sep">·</span>
+        <span class="stat">完了 <span id="stat-done">0</span></span>
+        <button id="clear-completed" class="btn-text" style="display:none">完了を削除</button>
+      </div>
+
+      <!-- TODOリスト -->
+      <ul class="todo-list" id="todo-list" aria-label="タスクリスト"></ul>
+
+      <!-- 空状態 -->
+      <div class="empty-state" id="empty-state" style="display:none">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.3">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="9" y1="9" x2="15" y2="9"></line>
+          <line x1="9" y1="12" x2="15" y2="12"></line>
+          <line x1="9" y1="15" x2="11" y2="15"></line>
+        </svg>
+        <p id="empty-message">タスクがありません</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- 編集モーダル -->
+  <div class="modal-overlay" id="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal card">
+      <div class="modal-header">
+        <h2 id="modal-title">タスクを編集</h2>
+        <button class="btn-icon" id="modal-close" aria-label="閉じる">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <input type="text" id="edit-input" class="text-input" maxlength="200">
+      <div class="input-options" style="margin-top:12px">
+        <select id="edit-priority" class="select">
+          <option value="high">優先度: 高</option>
+          <option value="medium">優先度: 中</option>
+          <option value="low">優先度: 低</option>
+        </select>
+        <input type="date" id="edit-due-date" class="date-input">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modal-cancel">キャンセル</button>
+        <button class="btn btn-primary" id="modal-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
